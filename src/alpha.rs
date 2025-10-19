@@ -1,0 +1,69 @@
+use std::sync::LazyLock;
+use std::fmt;
+use std::ops::Add;
+use std::ops::Mul;
+
+#[derive(Clone, Copy, PartialEq, PartialOrd, Eq, Ord, Hash)]
+pub struct Alpha(pub u8);
+
+pub static ALPHA_EXP: LazyLock<[Alpha; 256]> = LazyLock::new(|| {
+    Alpha::generate_alpha_exp_table()
+});
+
+pub static ALPHA_LOG: LazyLock<[u8; 256]> = LazyLock::new(|| {
+    Alpha::generate_alpha_log_table()
+});
+
+impl Alpha {
+    const PRIMITIVE_POLYNOMIAL: Alpha = Alpha(0b0001_1101);
+
+    pub fn mul_alpha(&self) -> Alpha {
+        if self.0 >= 0x80 { // MSB is 1; if shifted left, it will overflow
+            Alpha(self.0 << 1) + Alpha::PRIMITIVE_POLYNOMIAL
+        } else {
+            Alpha(self.0 << 1)
+        }
+    }
+
+    pub fn generate_alpha_exp_table() -> [Alpha; 256] {
+        let mut exp_table = [Alpha(0); 256]; // 2^8
+        exp_table[0] = Alpha(1);
+        for i in 1..=u8::MAX as usize {
+            exp_table[i] = exp_table[i - 1].mul_alpha();
+        }
+        exp_table
+    }
+
+    pub fn generate_alpha_log_table() -> [u8; 256] {
+        let mut log_table = [0; 256];
+        for (exp, alpha ) in ALPHA_EXP.iter().enumerate() {
+            log_table[alpha.0 as usize] = exp as u8;
+        }
+        log_table
+    }
+}
+
+impl Add for Alpha {
+    type Output = Alpha;
+
+    fn add(self, rhs: Self) -> Self::Output {
+        Alpha(self.0 ^ rhs.0)
+    }
+}
+
+impl Mul for Alpha {
+    type Output = Alpha;
+
+    fn mul(self, rhs: Self) -> Self::Output {
+        let self_exp = ALPHA_LOG[self.0 as usize];
+        let rhs_exp = ALPHA_LOG[rhs.0 as usize];
+        let mul_exp = (self_exp as usize + rhs_exp as usize) % 255; // exponent laws
+        ALPHA_EXP[mul_exp]
+    }
+}
+
+impl fmt::Debug for Alpha {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{:#010b}", self.0)
+    }
+}
