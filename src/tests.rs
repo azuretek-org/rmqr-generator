@@ -25,6 +25,15 @@ fn test_alpha_exp_uniqueness() {
 }
 
 #[test]
+fn test_alpha_log_correctness() {
+    for i in 0..ALPHA_EXP.len() {
+        let exp = ALPHA_EXP[i].0 as usize;
+        let log = ALPHA_LOG[exp] as usize;
+        assert_eq!(log, i);
+    }
+}
+
+#[test]
 fn test_alpha_add() {
     assert_eq!(ALPHA_EXP[0] + Alpha(0), ALPHA_EXP[0]);
     assert_eq!(ALPHA_EXP[0] + ALPHA_EXP[0], Alpha(0));

@@ -6,7 +6,7 @@ use std::ops::Mul;
 #[derive(Clone, Copy, PartialEq, PartialOrd, Eq, Ord, Hash)]
 pub struct Alpha(pub u8);
 
-pub static ALPHA_EXP: LazyLock<[Alpha; 256]> = LazyLock::new(|| {
+pub static ALPHA_EXP: LazyLock<[Alpha; 255]> = LazyLock::new(|| {
     Alpha::generate_alpha_exp_table()
 });
 
@@ -25,10 +25,10 @@ impl Alpha {
         }
     }
 
-    pub fn generate_alpha_exp_table() -> [Alpha; 256] {
-        let mut exp_table = [Alpha(0); 256]; // 2^8
+    pub fn generate_alpha_exp_table() -> [Alpha; 255] {
+        let mut exp_table = [Alpha(0); 255]; // 2^8
         exp_table[0] = Alpha(1);
-        for i in 1..=u8::MAX as usize {
+        for i in 1..u8::MAX as usize {
             exp_table[i] = exp_table[i - 1].mul_alpha();
         }
         exp_table
