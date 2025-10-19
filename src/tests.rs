@@ -42,8 +42,23 @@ fn test_alpha_add() {
 
 #[test]
 fn test_alpha_mul() {
+    assert_eq!(Alpha(0) * ALPHA_EXP[0], Alpha(0));
     assert_eq!(ALPHA_EXP[6] * ALPHA_EXP[8], ALPHA_EXP[14]);
     assert_eq!(ALPHA_EXP[200] * ALPHA_EXP[100], ALPHA_EXP[45]);
+}
+
+#[test]
+fn test_alpha_div() {
+    assert_eq!(Alpha(0) / ALPHA_EXP[0], Alpha(0));
+    assert_eq!(ALPHA_EXP[100] / ALPHA_EXP[5], ALPHA_EXP[95]);
+    assert_eq!(ALPHA_EXP[45] / ALPHA_EXP[100], ALPHA_EXP[200]);
+    assert_eq!(ALPHA_EXP[27] / ALPHA_EXP[50], ALPHA_EXP[232]);
+}
+
+#[test]
+#[should_panic (expected = "Division by zero in GF(2^8)")]
+fn test_alpha_div_by_zero() {
+    let _ = ALPHA_EXP[0] / Alpha(0);
 }
 
 #[test]
@@ -74,4 +89,22 @@ fn test_genpoly_normalize() {
         poly,
         GenPoly(vec![Alpha(0), ALPHA_EXP[1]])
     );
+}
+
+#[test]
+fn test_genpoly_mul() {
+    assert_eq!(
+        GenPoly(vec![Alpha(0), Alpha(0), ALPHA_EXP[1], ALPHA_EXP[2]]) *
+        GenPoly(vec![ALPHA_EXP[1], ALPHA_EXP[1]]),
+        GenPoly(vec![Alpha(0), Alpha(0), ALPHA_EXP[2], (ALPHA_EXP[2] + ALPHA_EXP[3]), ALPHA_EXP[3]])
+    );
+}
+
+#[test]
+fn test_genpoly_rem() {
+    assert_eq!(
+        GenPoly(vec![ALPHA_EXP[1], ALPHA_EXP[8], ALPHA_EXP[100]]) %
+        GenPoly(vec![ALPHA_EXP[0], ALPHA_EXP[5]]),
+        GenPoly(vec![ALPHA_EXP[0], ALPHA_EXP[95]])
+    ); // FIXME: rhs is wrong
 }

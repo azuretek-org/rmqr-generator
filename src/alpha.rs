@@ -1,9 +1,8 @@
 use std::sync::LazyLock;
 use std::fmt;
-use std::ops::Add;
-use std::ops::Mul;
+use std::ops::{Add, AddAssign, Mul, MulAssign, Div};
 
-#[derive(Clone, Copy, PartialEq, PartialOrd, Eq, Ord, Hash)]
+#[derive(Copy, Clone, PartialEq, PartialOrd, Eq, Ord, Hash)]
 pub struct Alpha(pub u8);
 
 pub static ALPHA_EXP: LazyLock<[Alpha; 255]> = LazyLock::new(|| {
@@ -51,14 +50,46 @@ impl Add for Alpha {
     }
 }
 
+impl AddAssign for Alpha {
+    fn add_assign(&mut self, rhs: Self) {
+        *self = *self + rhs;
+    }
+}
+
 impl Mul for Alpha {
     type Output = Alpha;
 
     fn mul(self, rhs: Self) -> Self::Output {
+        if (self.0 == 0) || (rhs.0 == 0) {
+            return Alpha(0);
+        }
         let self_exp = ALPHA_LOG[self.0 as usize];
         let rhs_exp = ALPHA_LOG[rhs.0 as usize];
         let mul_exp = (self_exp as usize + rhs_exp as usize) % 255; // exponent laws
         ALPHA_EXP[mul_exp]
+    }
+}
+
+impl MulAssign for Alpha {
+    fn mul_assign(&mut self, rhs: Self) {
+        *self = *self * rhs;
+    }
+}
+
+impl Div for Alpha {
+    type Output = Alpha;
+
+    fn div(self, rhs: Self) -> Self::Output {
+        if rhs.0 == 0 {
+            panic!("Division by zero in GF(2^8)");
+        }
+        if self.0 == 0 {
+            return Alpha(0);
+        }
+        let self_exp = ALPHA_LOG[self.0 as usize] as isize;
+        let rhs_exp = ALPHA_LOG[rhs.0 as usize] as isize;
+        let div_exp = (self_exp - rhs_exp).rem_euclid(255) as usize; // exponent laws
+        ALPHA_EXP[div_exp]
     }
 }
 
