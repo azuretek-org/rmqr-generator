@@ -73,7 +73,7 @@ fn test_genpoly_add() {
     );
     assert_eq!(
         GenPoly(vec![ALPHA_EXP[2]]) + GenPoly(vec![ALPHA_EXP[1]]),
-        GenPoly(vec![ALPHA_EXP[2] + ALPHA_EXP[1]])
+        GenPoly(vec![ALPHA_EXP[26]])
     );
     assert_eq!(
         GenPoly(vec![Alpha(0), ALPHA_EXP[1]]) + GenPoly(vec![ALPHA_EXP[2]]),
@@ -96,15 +96,52 @@ fn test_genpoly_mul() {
     assert_eq!(
         GenPoly(vec![Alpha(0), Alpha(0), ALPHA_EXP[1], ALPHA_EXP[2]]) *
         GenPoly(vec![ALPHA_EXP[1], ALPHA_EXP[1]]),
-        GenPoly(vec![Alpha(0), Alpha(0), ALPHA_EXP[2], (ALPHA_EXP[2] + ALPHA_EXP[3]), ALPHA_EXP[3]])
+        GenPoly(vec![Alpha(0), Alpha(0), ALPHA_EXP[2], ALPHA_EXP[27], ALPHA_EXP[3]])
     );
 }
 
 #[test]
-fn test_genpoly_rem() {
+fn test_genpoly_div_rem() {
+    let lhs = GenPoly(vec![ALPHA_EXP[1], ALPHA_EXP[8], ALPHA_EXP[100]]);
+    let rhs = GenPoly(vec![ALPHA_EXP[0], ALPHA_EXP[5]]);
     assert_eq!(
-        GenPoly(vec![ALPHA_EXP[1], ALPHA_EXP[8], ALPHA_EXP[100]]) %
-        GenPoly(vec![ALPHA_EXP[0], ALPHA_EXP[5]]),
-        GenPoly(vec![ALPHA_EXP[0], ALPHA_EXP[95]])
-    ); // FIXME: rhs is wrong
+        lhs.div_rem(rhs),
+        (
+            GenPoly(vec![ALPHA_EXP[170], ALPHA_EXP[95]]),
+            GenPoly(vec![ALPHA_EXP[157]])
+        )
+    );
+
+    let lhs = GenPoly(vec![ALPHA_EXP[1], ALPHA_EXP[8], ALPHA_EXP[5]]);
+    let rhs = GenPoly(vec![ALPHA_EXP[0], ALPHA_EXP[100]]);
+    assert_eq!(
+        lhs.div_rem(rhs),
+        (
+            GenPoly(vec![ALPHA_EXP[134], ALPHA_EXP[160]]),
+            GenPoly(vec![ALPHA_EXP[251]])
+        )
+    );
+
+    let lhs = GenPoly(vec![ALPHA_EXP[1], ALPHA_EXP[8], ALPHA_EXP[5]]);
+    let rhs = GenPoly(vec![ALPHA_EXP[0], Alpha(0), ALPHA_EXP[100]]);
+    assert_eq!(
+        lhs.div_rem(rhs),
+        (
+            GenPoly(vec![ALPHA_EXP[160]]),
+            GenPoly(vec![ALPHA_EXP[156], ALPHA_EXP[8]])
+        )
+    );
+}
+
+#[test]
+fn test_genpoly_assign_alpha() {
+    assert_eq!(
+        GenPoly(vec![ALPHA_EXP[2], ALPHA_EXP[8], ALPHA_EXP[100]]).assign_alpha(ALPHA_EXP[2]),
+        ALPHA_EXP[243]
+    );
+
+    assert_eq!(
+        GenPoly(vec![ALPHA_EXP[2], ALPHA_EXP[8], ALPHA_EXP[100]]).assign_alpha(ALPHA_EXP[200]),
+        ALPHA_EXP[71]
+    );
 }

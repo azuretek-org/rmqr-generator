@@ -40,6 +40,15 @@ impl Alpha {
         }
         log_table
     }
+
+    pub fn pow(self, exponent: usize) -> Alpha {
+        if self.0 == 0 {
+            return Alpha(0);
+        }
+        let base_exp = ALPHA_LOG[self.0 as usize] as usize;
+        let pow_exp = (base_exp * exponent) % 255;
+        ALPHA_EXP[pow_exp]
+    }
 }
 
 impl Add for Alpha {
