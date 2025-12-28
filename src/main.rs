@@ -1,11 +1,14 @@
 use reed_solomon::*;
 
 fn main() {
-    let alpha_table = Alpha::generate_alpha_exp_table();
+    let version = Rmqr::new(15, 77, EcLevel::M);
+    let mut canvas = Canvas::new(&version);
 
-    // dbg!(alpha_table);
-    for i in 0..=u8::MAX as usize {
-        println!("{:3} {:08b}", i, alpha_table[i].0);
-    }
+    // let data = bitvec![u8, Msb0; 0,0,1,0,1,1,1,0, 0,0,0,0,0,1,1,0, 0,0,1,0,1,0,1,1, 0,0,1,0,1,1,0,0, 0,0,0,0,0,0,0,0];
+    let data = encode_byte_segment(&version, b"Hello World.");
 
+    version.draw_frame(&mut canvas);
+    version.draw_format_information(&mut canvas);
+    version.draw_encoding_region(&mut canvas, &data);
+    println!("{}", canvas);
 }

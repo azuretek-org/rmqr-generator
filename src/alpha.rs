@@ -1,23 +1,39 @@
 use std::sync::LazyLock;
-use std::fmt;
-use std::ops::{Add, AddAssign, Mul, MulAssign, Div};
+use std::{
+    fmt::{self, Debug, Display},
+    ops::{Add, AddAssign, Div, Mul, MulAssign},
+};
 
 #[derive(Copy, Clone, PartialEq, PartialOrd, Eq, Ord, Hash)]
 pub struct Alpha(pub u8);
 
-pub static ALPHA_EXP: LazyLock<[Alpha; 255]> = LazyLock::new(|| {
-    Alpha::generate_alpha_exp_table()
-});
+impl Display for Alpha {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if self.0 == 0 {
+            write!(f, "0")
+        } else {
+            // write!(f, "α^{}", ALPHA_LOG[self.0 as usize])
+            write!(f, "{:08b}", self.0)
+        }
+    }
+}
 
-pub static ALPHA_LOG: LazyLock<[u8; 256]> = LazyLock::new(|| {
-    Alpha::generate_alpha_log_table()
-});
+impl Debug for Alpha {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        Display::fmt(self, f) // Display と同じ
+    }
+}
+
+pub static ALPHA_EXP: LazyLock<[Alpha; 255]> = LazyLock::new(|| Alpha::generate_alpha_exp_table());
+
+pub static ALPHA_LOG: LazyLock<[u8; 256]> = LazyLock::new(|| Alpha::generate_alpha_log_table());
 
 impl Alpha {
     const PRIMITIVE_POLYNOMIAL: Alpha = Alpha(0b0001_1101);
 
     pub fn mul_alpha(&self) -> Alpha {
-        if self.0 >= 0x80 { // MSB is 1; if shifted left, it will overflow
+        // MSB is 1; if shifted left, it will overflow
+        if self.0 >= 0x80 {
             Alpha(self.0 << 1) + Alpha::PRIMITIVE_POLYNOMIAL
         } else {
             Alpha(self.0 << 1)
@@ -35,7 +51,7 @@ impl Alpha {
 
     pub fn generate_alpha_log_table() -> [u8; 256] {
         let mut log_table = [0; 256];
-        for (exp, alpha ) in ALPHA_EXP.iter().enumerate() {
+        for (exp, alpha) in ALPHA_EXP.iter().enumerate() {
             log_table[alpha.0 as usize] = exp as u8;
         }
         log_table
@@ -99,11 +115,5 @@ impl Div for Alpha {
         let rhs_exp = ALPHA_LOG[rhs.0 as usize] as isize;
         let div_exp = (self_exp - rhs_exp).rem_euclid(255) as usize; // exponent laws
         ALPHA_EXP[div_exp]
-    }
-}
-
-impl fmt::Debug for Alpha {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "{:#010b}", self.0)
     }
 }
