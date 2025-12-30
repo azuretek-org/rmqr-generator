@@ -123,6 +123,7 @@ impl Rmqr {
             canvas.set(r, w - 1, true);
         }
 
+        // alignment patterns
         let alignment_pattern_positions = version.alignment_pattern_positions();
         for c in alignment_pattern_positions.iter() {
             for r in (0..h).filter(|r| r % 2 == 0) {
